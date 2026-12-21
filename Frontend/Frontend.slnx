@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="KC.Web/kc.web.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+</Solution>
