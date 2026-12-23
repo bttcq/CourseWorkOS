@@ -1,3 +1,7 @@
+using KC.Api.Services;
+using KC.Api.Endpoints;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+
 namespace KC.Api
 {
     /// <summary>
@@ -10,11 +14,15 @@ namespace KC.Api
         /// </summary>
         public static void Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            WebApplicationBuilder builder =
+                WebApplication.CreateBuilder(args);
+
+            builder.WebHost.ConfigureKestrel(ConfigureServer);
 
             builder.Services.AddOpenApi();
+            builder.Services.AddSingleton<ChatService>();
 
-            var app = builder.Build();
+            WebApplication app = builder.Build();
 
             if (app.Environment.IsDevelopment())
             {
@@ -22,6 +30,9 @@ namespace KC.Api
             }
 
             app.MapGet("/api/health", GetHealth);
+
+            UserEndpoints.MapEndpoints(app);
+            MessageEndpoints.MapEndpoints(app);
 
             app.Run();
         }
@@ -32,6 +43,14 @@ namespace KC.Api
         private static IResult GetHealth()
         {
             return Results.Ok(new { status = "online" });
+        }
+
+        /// <summary>
+        /// Ограничивает максимальный размер HTTP-запроса.
+        /// </summary>
+        private static void ConfigureServer(KestrelServerOptions options)
+        {
+            options.Limits.MaxRequestBodySize = 8 * 1024 * 1024;
         }
     }
 }
